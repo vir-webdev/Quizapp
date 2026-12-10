@@ -1,0 +1,262 @@
+
+/* Main Dashboard */
+.dashboard {
+    width: 100%;
+    min-height: 70vh;
+    padding: 40px 6%;
+    background: #f8fafc;
+    color: #172554;
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.dashboard-header h1 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+/* User Information */
+.user-info {
+    background: white;
+    padding: 18px 22px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: inline-block;
+    min-width: 280px;
+}
+
+.user-info h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.user-info p {
+    color: #64748b;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+/* Logout Button */
+.logout-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+/* Divider */
+.dashboard hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 30px 0;
+}
+
+/* Quiz Heading */
+.dashboard > h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.dashboard > p {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+/* Quiz Grid */
+.quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* Quiz Card */
+.quiz-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quiz-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
+    border-color: #93c5fd;
+}
+
+/* Card Top */
+.quiz-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+/* Category */
+.quiz-category {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Difficulty */
+.difficulty {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.difficulty.easy {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.difficulty.medium {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.difficulty.hard {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Quiz Title */
+.quiz-card h3 {
+    font-size: 21px;
+    margin-bottom: 12px;
+    color: #172554;
+}
+
+/* Quiz Description */
+.quiz-card > p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 48px;
+    margin-bottom: 22px;
+}
+
+/* Quiz Details */
+.quiz-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.quiz-details span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.quiz-details strong {
+    color: #172554;
+    font-size: 18px;
+}
+
+/* Start Quiz Button */
+.start-quiz-btn {
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.start-quiz-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Error */
+.error {
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+
+    .quiz-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    .dashboard {
+        padding: 25px 18px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+
+    .user-info {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .logout-btn {
+        width: 100%;
+    }
+
+    .quiz-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .quiz-card {
+        padding: 20px;
+    }
+
+    .dashboard > h2 {
+        font-size: 23px;
+    }
+
+}

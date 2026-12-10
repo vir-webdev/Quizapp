@@ -1,0 +1,18 @@
+GET http://localhost:3000/getdata HTTP/1.1
+
+###
+
+POST http://localhost:3000/insusers HTTP/1.1
+Content-Type: application/json
+
+{
+    "name": "sagar1",
+    "email": "sag1@gmail.com",
+   "password" : "hashed_password",
+    "role": "student"
+}
+
+
+###
+
+GET http://localhost:3000/getquiz HTTP/1.1

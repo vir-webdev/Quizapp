@@ -27,7 +27,7 @@ function Navbar() {
                 <ul className="nav__list list">
 
                     <li>
-                        <Link to="/dashboard">Home</Link>
+                        <Link to="/Home">Home</Link>
                     </li>
 
                     <li>

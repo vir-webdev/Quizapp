@@ -8,6 +8,8 @@ import Question from "./pages/Question";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer";
 import About from "./pages/About";
+import Home from "./pages/Home";
+
 
 function App() {
     return (
@@ -44,6 +46,11 @@ function App() {
                 <Route
                     path="/question/:quizId"
                     element={<Question />}
+                />
+
+                <Route
+                    path="/Home"
+                    element={<Home/>}
                 />
             </Routes>
 

@@ -153,7 +153,9 @@ app.post("/api/auth/login", async (req, res) => {
 
 
 // fetch users
-
+app.get("/", (req, res) => {
+    res.send("Quiz App Backend is Running Successfully!");
+});
 app.get("/getdata", async (req, res) => {
 
     try {

@@ -91,47 +91,7 @@ function About() {
                 </div>
             </section>
 
-            {/* Features */}
-            <section className="why-section">
-                <div className="section-heading">
-                    <span className="section-label">WHAT WE OFFER</span>
-                    <h2>Why Choose QuizApp?</h2>
-                </div>
-
-                <div className="why-container">
-                    <div className="why-card">
-                        <h3>Multiple Topics</h3>
-                        <p>
-                            Explore quizzes from different subjects
-                            and categories.
-                        </p>
-                    </div>
-
-                    <div className="why-card">
-                        <h3>Different Difficulty Levels</h3>
-                        <p>
-                            Practice questions according to your
-                            current knowledge and ability.
-                        </p>
-                    </div>
-
-                    <div className="why-card">
-                        <h3>Instant Results</h3>
-                        <p>
-                            Review your performance after completing
-                            a quiz.
-                        </p>
-                    </div>
-
-                    <div className="why-card">
-                        <h3>Learn at Your Pace</h3>
-                        <p>
-                            Practice whenever you want and improve
-                            through regular learning.
-                        </p>
-                    </div>
-                </div>
-            </section>
+           
 
             {/* CTA */}
             <section className="about-cta">

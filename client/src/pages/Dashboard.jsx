@@ -18,7 +18,7 @@ function Dashboard() {
         const fetchQuizzes = async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:3000/getquiz"
+                    "https://quizapp-zhy9.onrender.com/getquiz"
                 );
 
                 if (!response.ok) {

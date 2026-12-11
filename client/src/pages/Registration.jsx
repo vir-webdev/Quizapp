@@ -36,7 +36,7 @@ const Registration = () => {
         try {
 
             const response = await fetch(
-                "http://localhost:3000/api/auth/register",
+                "https://quizapp-zhy9.onrender.com/api/auth/register",
                 {
                     method: "POST",
                     headers: {

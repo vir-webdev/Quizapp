@@ -16,6 +16,7 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
+
 // connection
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {

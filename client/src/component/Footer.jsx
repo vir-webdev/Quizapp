@@ -30,7 +30,7 @@ function Footer() {
                     <h3>Quick Links</h3>
 
                     <ul>
-                        <li><Link to="/dashboard">Home</Link></li>
+                        <li><Link to="/Home">Home</Link></li>
                         <li><Link to="/register">Register</Link></li>
                         <li><Link to="/login">Login</Link></li>
                         <li><Link to="/aboutus">About Us</Link></li>

@@ -20,7 +20,7 @@ function App() {
             <Routes>
                 <Route
                     path="/"
-                    element={<Navigate to="/register" />}
+                    element={<Navigate to="/Home" />}
                 />
 
                 <Route

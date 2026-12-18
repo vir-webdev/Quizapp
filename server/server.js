@@ -9,10 +9,15 @@ import users from "./models/users.js";
 import Quizees from "./models/Quizees.js";
 import Questions from "./models/Questions.js";
 
+import transporter from "./config/mailer.js";
+
+import Otp from "./models/Otp.js";
+import crypto from "crypto";
+
 dotenv.config();
 
 const app = express();
-
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
 
@@ -338,7 +343,238 @@ app.post("/submitquiz/:quizId", async (req, res) => {
     }
 });
 
+// ================= TEST EMAIL API =================
 
+app.post("/test-email", async (req, res) => {
+
+    try {
+
+        console.log("Received:", req.body);
+
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({
+                message: "Email is required"
+            });
+        }
+
+        const info = await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: "Quiz App Email Test",
+            text: "Your Brevo SMTP integration is working!"
+        });
+
+        res.status(200).json({
+            message: "Email sent successfully",
+            messageId: info.messageId
+        });
+
+    } catch (error) {
+
+        console.log("Email Error:", error);
+
+        res.status(500).json({
+            message: "Email sending failed",
+            error: error.message
+        });
+
+    }
+
+});
+
+
+
+// // ================= SEND REGISTRATION OTP =================
+
+// app.post("/api/auth/send-otp", async (req, res) => {
+//     try {
+//         const { name, email, password } = req.body;
+
+//         if (!name || !email || !password) {
+//             return res.status(400).json({
+//                 message: "Name, email and password are required"
+//             });
+//         }
+
+//         const normalizedEmail = email.trim().toLowerCase();
+
+//         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+//             return res.status(400).json({
+//                 message: "Invalid email address"
+//             });
+//         }
+
+//         if (password.length < 8) {
+//             return res.status(400).json({
+//                 message: "Password must be at least 8 characters"
+//             });
+//         }
+
+//         // Check whether user already exists
+//         const existingUser = await users.findOne({
+//             email: normalizedEmail
+//         });
+
+//         if (existingUser) {
+//             return res.status(409).json({
+//                 message: "Email already registered"
+//             });
+//         }
+
+//         // Generate 6-digit OTP
+//         const otp = crypto.randomInt(100000, 1000000).toString();
+
+//         // Hash OTP and password
+//         const otpHash = await bcrypt.hash(otp, 10);
+//         const hashedPassword = await bcrypt.hash(password, 10);
+
+//         // Save temporary registration data
+//         await Otp.findOneAndUpdate(
+//             { email: normalizedEmail },
+//             {
+//                 name: name.trim(),
+//                 password: hashedPassword,
+//                 otpHash,
+//                 expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+//                 attempts: 0
+//             },
+//             {
+//                 upsert: true,
+//                 new: true,
+//                 setDefaultsOnInsert: true
+//             }
+//         );
+
+//         // Send OTP email
+//         try {
+//             await transporter.sendMail({
+//                 from: process.env.EMAIL_USER,
+//                 to: normalizedEmail,
+//                 subject: "Quiz App - Email Verification OTP",
+//                 text: `Your Quiz App verification OTP is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`
+//             });
+//         } catch (emailError) {
+//             await Otp.deleteOne({ email: normalizedEmail });
+//             throw emailError;
+//         }
+
+//         return res.status(200).json({
+//             message: "OTP sent successfully. Please check your email."
+//         });
+
+//     } catch (error) {
+//         console.log("Send OTP Error:", error);
+
+//         return res.status(500).json({
+//             message: "Failed to send OTP"
+//         });
+//     }
+// });
+
+
+
+
+// // ================= VERIFY OTP AND REGISTER =================
+
+// app.post("/api/auth/verify-otp", async (req, res) => {
+//     try {
+//         const { email, otp } = req.body;
+
+//         if (!email || !otp) {
+//             return res.status(400).json({
+//                 message: "Email and OTP are required"
+//             });
+//         }
+
+//         const normalizedEmail = email.trim().toLowerCase();
+
+//         if (!/^\d{6}$/.test(String(otp))) {
+//             return res.status(400).json({
+//                 message: "Enter a valid 6-digit OTP"
+//             });
+//         }
+
+//         const pendingUser = await Otp.findOne({
+//             email: normalizedEmail
+//         });
+
+//         if (!pendingUser) {
+//             return res.status(400).json({
+//                 message: "OTP not found. Please request a new OTP."
+//             });
+//         }
+
+//         if (pendingUser.expiresAt <= new Date()) {
+//             await Otp.deleteOne({ _id: pendingUser._id });
+
+//             return res.status(400).json({
+//                 message: "OTP expired. Please request a new OTP."
+//             });
+//         }
+
+//         if (pendingUser.attempts >= 5) {
+//             await Otp.deleteOne({ _id: pendingUser._id });
+
+//             return res.status(429).json({
+//                 message: "Too many incorrect attempts. Request a new OTP."
+//             });
+//         }
+
+//         const isValid = await bcrypt.compare(
+//             String(otp),
+//             pendingUser.otpHash
+//         );
+
+//         if (!isValid) {
+//             pendingUser.attempts += 1;
+//             await pendingUser.save();
+
+//             return res.status(400).json({
+//                 message: "Incorrect OTP",
+//                 attemptsLeft: 5 - pendingUser.attempts
+//             });
+//         }
+
+//         // Check again before creating account
+//         const existingUser = await users.findOne({
+//             email: normalizedEmail
+//         });
+
+//         if (existingUser) {
+//             await Otp.deleteOne({ _id: pendingUser._id });
+
+//             return res.status(409).json({
+//                 message: "Email already registered"
+//             });
+//         }
+
+//         // Create verified user
+//         const newUser = new users({
+//             name: pendingUser.name,
+//             email: normalizedEmail,
+//             password: pendingUser.password,
+//             role: "student"
+//         });
+
+//         await newUser.save();
+
+//         // Delete temporary OTP record
+//         await Otp.deleteOne({ _id: pendingUser._id });
+
+//         return res.status(201).json({
+//             message: "Email verified and registration successful"
+//         });
+
+//     } catch (error) {
+//         console.log("Verify OTP Error:", error);
+
+//         return res.status(500).json({
+//             message: "OTP verification failed"
+//         });
+//     }
+// });
 
 
 // START SERVER

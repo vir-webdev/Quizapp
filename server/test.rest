@@ -1,4 +1,3 @@
-
 POST https://quizapp-2-61bp.onrender.com/translate-quiz
 Content-Type: application/json
 Accept: application/json

@@ -1,13 +1,20 @@
-POST https://quizapp-zhy9.onrender.com/translate-quiz
+
+POST https://quizapp-2-61bp.onrender.com/translate-quiz
 Content-Type: application/json
+Accept: application/json
 
 {
-    "targetLanguage": "Hindi",
-    "questions": [
-        {
-            "questionId": "123",
-            "question": "What is JavaScript?",
-            "options": ["Language", "Database", "Browser"]
-        }
-    ]
+  "targetLanguage": "Gujarati",
+  "questions": [
+    {
+      "questionId": "123",
+      "question": "What is JavaScript?",
+      "options": [
+        "Programming language",
+        "Database",
+        "Operating system",
+        "Browser"
+      ]
+    }
+  ]
 }

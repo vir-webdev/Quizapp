@@ -14,6 +14,8 @@ import transporter from "./config/mailer.js";
 import Otp from "./models/Otp.js";
 import crypto from "crypto";
 
+import { GoogleGenAI } from "@google/genai";
+
 dotenv.config();
 
 const app = express();
@@ -581,15 +583,74 @@ app.post("/test-email", async (req, res) => {
 
 
 app.post("/translate-quiz", async (req, res) => {
-    console.log("TRANSLATE ROUTE HIT");
+    try {
+        const { questions, targetLanguage } = req.body;
 
-    return res.status(200).json({
-        success: true,
-        message: "Translation route is working"
-    });
+        if (!Array.isArray(questions) || !targetLanguage) {
+            return res.status(400).json({
+                message: "Questions and target language are required"
+            });
+        }
 
-    // Your existing translation code below
+        if (questions.length === 0 || questions.length > 50) {
+            return res.status(400).json({
+                message: "Provide between 1 and 50 questions"
+            });
+        }
+
+        const prompt = `
+            Translate this quiz into ${targetLanguage}.
+
+            Rules:
+            1. Translate questions and options.
+            2. Preserve the original meaning.
+            3. Maintain option order.
+            4. Do not add or remove options.
+            5. Keep question IDs unchanged.
+            6. Return JSON only.
+
+            Expected format:
+            {
+                "translations": [
+                    {
+                        "questionId": "123",
+                        "question": "Translated question",
+                        "options": ["Option 1", "Option 2"]
+                    }
+                ]
+            }
+
+            Questions:
+            ${JSON.stringify(questions)}
+        `;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.8-flash",
+            contents: prompt,
+            config: {
+                responseMimeType: "application/json"
+            }
+        });
+
+        const result = JSON.parse(response.text);
+
+        if (!Array.isArray(result.translations) ||
+            result.translations.length !== questions.length) {
+            throw new Error("Invalid Gemini translation response");
+        }
+
+        return res.status(200).json(result);
+
+    } catch (error) {
+        console.error("Gemini Translation Error:", error);
+
+        return res.status(500).json({
+            message: "Translation failed",
+            error: error.message
+        });
+    }
 });
+
 
 // START SERVER
 

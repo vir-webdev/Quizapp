@@ -1,37 +1,13 @@
-POST http://localhost:3000/test-email HTTP/1.1
-Content-Type: application/json
-Accept: application/json
-
-{"email":"YOUR_REAL_EMAIL@gmail.com"}
-
-###
-POST http://localhost:3000/api/auth/send-otp
+POST https://quizapp-zhy9.onrender.com/translate-quiz
 Content-Type: application/json
 
 {
-    "name": "Test User",
-    "email": "viratgamit56@gmail.com",
-    "password": "test12345"
-}
-
-###
-
-POST https://quizapp-1-30ge.onrender.com/translate-quiz
-Content-Type: application/json
-Accept: application/json
-
-{
-    "targetLanguage": "Gujarati",
+    "targetLanguage": "Hindi",
     "questions": [
         {
-            "_id": "123",
-            "question": "What is the capital of India?",
-            "options": [
-                "Mumbai",
-                "New Delhi",
-                "Kolkata",
-                "Chennai"
-            ]
+            "questionId": "123",
+            "question": "What is JavaScript?",
+            "options": ["Language", "Database", "Browser"]
         }
     ]
 }

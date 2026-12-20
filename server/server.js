@@ -1,56 +1,77 @@
+
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { GoogleGenAI } from "@google/genai";
 
 import users from "./models/users.js";
 import Quizees from "./models/Quizees.js";
 import Questions from "./models/Questions.js";
-
 import transporter from "./config/mailer.js";
 
-import Otp from "./models/Otp.js";
-import crypto from "crypto";
-
-import { GoogleGenAI } from "@google/genai";
-
+// Load environment variables
 dotenv.config();
 
+// Validate required environment variables
+if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY is missing from environment variables");
+}
+
+if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is missing from environment variables");
+}
+
+// Initialize Gemini AI
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
+
+// Initialize Express
 const app = express();
+
+// Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
 
+// ================= DATABASE CONNECTION =================
 
-// connection
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully");
     })
     .catch((error) => {
-        console.log("MongoDB connection error:", error);
+        console.error("MongoDB connection error:", error);
     });
+
+
+// ================= HOME API =================
+
+app.get("/", (req, res) => {
+    res.status(200).send("Quiz App Backend is Running Successfully!");
+});
 
 
 // ================= REGISTRATION API =================
 
 app.post("/api/auth/register", async (req, res) => {
-
     try {
-
         const { name, email, password } = req.body;
 
-        // Check required fields
         if (!name || !email || !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
         }
 
-        // Check existing user
-        const existingUser = await users.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await users.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -58,53 +79,50 @@ app.post("/api/auth/register", async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create new user
         const newUser = new users({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
             role: "user"
         });
 
         await newUser.save();
 
-        res.status(201).json({
+        return res.status(201).json({
+            success: true,
             message: "Registration successful"
         });
 
     } catch (error) {
+        console.error("Registration Error:", error);
 
-        console.log("Registration Error:", error);
-
-        res.status(500).json({
+        return res.status(500).json({
+            success: false,
             message: "Registration failed"
         });
-
     }
-
 });
 
 
 // ================= LOGIN API =================
 
 app.post("/api/auth/login", async (req, res) => {
-
     try {
-
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
-        // Find user
-        const user = await users.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await users.findOne({
+            email: normalizedEmail
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -112,7 +130,6 @@ app.post("/api/auth/login", async (req, res) => {
             });
         }
 
-        // Compare password
         const isMatch = await bcrypt.compare(
             password,
             user.password
@@ -124,7 +141,10 @@ app.post("/api/auth/login", async (req, res) => {
             });
         }
 
-        // Generate JWT token
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is missing");
+        }
+
         const token = jwt.sign(
             {
                 id: user._id,
@@ -137,9 +157,10 @@ app.post("/api/auth/login", async (req, res) => {
             }
         );
 
-        res.status(200).json({
+        return res.status(200).json({
+            success: true,
             message: "Login successful",
-            token: token,
+            token,
             user: {
                 name: user.name,
                 email: user.email,
@@ -148,66 +169,53 @@ app.post("/api/auth/login", async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Login Error:", error);
 
-        console.log("Login Error:", error);
-
-        res.status(500).json({
+        return res.status(500).json({
+            success: false,
             message: "Login failed"
         });
-
     }
-
 });
 
 
-// fetch users
-app.get("/", (req, res) => {
-    res.send("Quiz App Backend is Running Successfully!");
-});
+// ================= FETCH USERS API =================
+
 app.get("/getdata", async (req, res) => {
-
     try {
-
         const data = await users.find().select("-password");
 
-        res.json(data);
+        return res.status(200).json(data);
 
     } catch (error) {
+        console.error("Fetch Users Error:", error);
 
-        res.status(500).json({
-            message: "fetch users failed"
+        return res.status(500).json({
+            message: "Fetch users failed"
         });
-
     }
-
 });
 
-// fatch quzees
+
+// ================= FETCH QUIZZES API =================
 
 app.get("/getquiz", async (req, res) => {
-
     try {
-
         const data = await Quizees.find();
 
-        res.json(data);
+        return res.status(200).json(data);
 
     } catch (error) {
+        console.error("Fetch Quizzes Error:", error);
 
-        res.status(500).json({
-            message: "fetch users failed"
+        return res.status(500).json({
+            message: "Fetch quizzes failed"
         });
-
     }
-
 });
-
-
 
 
 // ================= FETCH QUIZ QUESTIONS =================
-
-
 
 app.get("/getquestions/:quizId", async (req, res) => {
     try {
@@ -228,16 +236,16 @@ app.get("/getquestions/:quizId", async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+        console.error("Fetch Questions Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: error.message
         });
     }
 });
 
 
-
+// ================= SUBMIT QUIZ API =================
 
 app.post("/submitquiz/:quizId", async (req, res) => {
     try {
@@ -321,7 +329,7 @@ app.post("/submitquiz/:quizId", async (req, res) => {
             ? Number(((score / totalMarks) * 100).toFixed(2))
             : 0;
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Quiz submitted successfully",
             result: {
@@ -337,22 +345,19 @@ app.post("/submitquiz/:quizId", async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Quiz Submission Error:", error);
+        console.error("Quiz Submission Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Failed to submit quiz"
         });
     }
 });
 
+
 // ================= TEST EMAIL API =================
 
 app.post("/test-email", async (req, res) => {
-
     try {
-
-        console.log("Received:", req.body);
-
         const { email } = req.body;
 
         if (!email) {
@@ -368,283 +373,109 @@ app.post("/test-email", async (req, res) => {
             text: "Your Brevo SMTP integration is working!"
         });
 
-        res.status(200).json({
+        return res.status(200).json({
+            success: true,
             message: "Email sent successfully",
             messageId: info.messageId
         });
 
     } catch (error) {
+        console.error("Email Error:", error);
 
-        console.log("Email Error:", error);
-
-        res.status(500).json({
+        return res.status(500).json({
+            success: false,
             message: "Email sending failed",
             error: error.message
         });
-
     }
-
 });
 
 
-
-// // ================= SEND REGISTRATION OTP =================
-
-// app.post("/api/auth/send-otp", async (req, res) => {
-//     try {
-//         const { name, email, password } = req.body;
-
-//         if (!name || !email || !password) {
-//             return res.status(400).json({
-//                 message: "Name, email and password are required"
-//             });
-//         }
-
-//         const normalizedEmail = email.trim().toLowerCase();
-
-//         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-//             return res.status(400).json({
-//                 message: "Invalid email address"
-//             });
-//         }
-
-//         if (password.length < 8) {
-//             return res.status(400).json({
-//                 message: "Password must be at least 8 characters"
-//             });
-//         }
-
-//         // Check whether user already exists
-//         const existingUser = await users.findOne({
-//             email: normalizedEmail
-//         });
-
-//         if (existingUser) {
-//             return res.status(409).json({
-//                 message: "Email already registered"
-//             });
-//         }
-
-//         // Generate 6-digit OTP
-//         const otp = crypto.randomInt(100000, 1000000).toString();
-
-//         // Hash OTP and password
-//         const otpHash = await bcrypt.hash(otp, 10);
-//         const hashedPassword = await bcrypt.hash(password, 10);
-
-//         // Save temporary registration data
-//         await Otp.findOneAndUpdate(
-//             { email: normalizedEmail },
-//             {
-//                 name: name.trim(),
-//                 password: hashedPassword,
-//                 otpHash,
-//                 expiresAt: new Date(Date.now() + 5 * 60 * 1000),
-//                 attempts: 0
-//             },
-//             {
-//                 upsert: true,
-//                 new: true,
-//                 setDefaultsOnInsert: true
-//             }
-//         );
-
-//         // Send OTP email
-//         try {
-//             await transporter.sendMail({
-//                 from: process.env.EMAIL_USER,
-//                 to: normalizedEmail,
-//                 subject: "Quiz App - Email Verification OTP",
-//                 text: `Your Quiz App verification OTP is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`
-//             });
-//         } catch (emailError) {
-//             await Otp.deleteOne({ email: normalizedEmail });
-//             throw emailError;
-//         }
-
-//         return res.status(200).json({
-//             message: "OTP sent successfully. Please check your email."
-//         });
-
-//     } catch (error) {
-//         console.log("Send OTP Error:", error);
-
-//         return res.status(500).json({
-//             message: "Failed to send OTP"
-//         });
-//     }
-// });
-
-
-
-
-// // ================= VERIFY OTP AND REGISTER =================
-
-// app.post("/api/auth/verify-otp", async (req, res) => {
-//     try {
-//         const { email, otp } = req.body;
-
-//         if (!email || !otp) {
-//             return res.status(400).json({
-//                 message: "Email and OTP are required"
-//             });
-//         }
-
-//         const normalizedEmail = email.trim().toLowerCase();
-
-//         if (!/^\d{6}$/.test(String(otp))) {
-//             return res.status(400).json({
-//                 message: "Enter a valid 6-digit OTP"
-//             });
-//         }
-
-//         const pendingUser = await Otp.findOne({
-//             email: normalizedEmail
-//         });
-
-//         if (!pendingUser) {
-//             return res.status(400).json({
-//                 message: "OTP not found. Please request a new OTP."
-//             });
-//         }
-
-//         if (pendingUser.expiresAt <= new Date()) {
-//             await Otp.deleteOne({ _id: pendingUser._id });
-
-//             return res.status(400).json({
-//                 message: "OTP expired. Please request a new OTP."
-//             });
-//         }
-
-//         if (pendingUser.attempts >= 5) {
-//             await Otp.deleteOne({ _id: pendingUser._id });
-
-//             return res.status(429).json({
-//                 message: "Too many incorrect attempts. Request a new OTP."
-//             });
-//         }
-
-//         const isValid = await bcrypt.compare(
-//             String(otp),
-//             pendingUser.otpHash
-//         );
-
-//         if (!isValid) {
-//             pendingUser.attempts += 1;
-//             await pendingUser.save();
-
-//             return res.status(400).json({
-//                 message: "Incorrect OTP",
-//                 attemptsLeft: 5 - pendingUser.attempts
-//             });
-//         }
-
-//         // Check again before creating account
-//         const existingUser = await users.findOne({
-//             email: normalizedEmail
-//         });
-
-//         if (existingUser) {
-//             await Otp.deleteOne({ _id: pendingUser._id });
-
-//             return res.status(409).json({
-//                 message: "Email already registered"
-//             });
-//         }
-
-//         // Create verified user
-//         const newUser = new users({
-//             name: pendingUser.name,
-//             email: normalizedEmail,
-//             password: pendingUser.password,
-//             role: "student"
-//         });
-
-//         await newUser.save();
-
-//         // Delete temporary OTP record
-//         await Otp.deleteOne({ _id: pendingUser._id });
-
-//         return res.status(201).json({
-//             message: "Email verified and registration successful"
-//         });
-
-//     } catch (error) {
-//         console.log("Verify OTP Error:", error);
-
-//         return res.status(500).json({
-//             message: "OTP verification failed"
-//         });
-//     }
-// });
-
-//  translate
-
-
+// ================= GEMINI QUIZ TRANSLATION API =================
 
 app.post("/translate-quiz", async (req, res) => {
     try {
         const { questions, targetLanguage } = req.body;
 
+        // Validate request
         if (!Array.isArray(questions) || !targetLanguage) {
             return res.status(400).json({
+                success: false,
                 message: "Questions and target language are required"
             });
         }
 
         if (questions.length === 0 || questions.length > 50) {
             return res.status(400).json({
+                success: false,
                 message: "Provide between 1 and 50 questions"
             });
         }
 
         const prompt = `
-            Translate this quiz into ${targetLanguage}.
+Translate this quiz into ${targetLanguage}.
 
-            Rules:
-            1. Translate questions and options.
-            2. Preserve the original meaning.
-            3. Maintain option order.
-            4. Do not add or remove options.
-            5. Keep question IDs unchanged.
-            6. Return JSON only.
+Rules:
+1. Translate questions and options.
+2. Preserve the original meaning.
+3. Maintain option order.
+4. Do not add or remove options.
+5. Keep question IDs unchanged.
+6. Do not translate question IDs.
+7. Return valid JSON only.
+8. Do not include Markdown or code fences.
 
-            Expected format:
-            {
-                "translations": [
-                    {
-                        "questionId": "123",
-                        "question": "Translated question",
-                        "options": ["Option 1", "Option 2"]
-                    }
-                ]
-            }
+Expected format:
+{
+    "translations": [
+        {
+            "questionId": "123",
+            "question": "Translated question",
+            "options": ["Option 1", "Option 2"]
+        }
+    ]
+}
 
-            Questions:
-            ${JSON.stringify(questions)}
-        `;
+Questions:
+${JSON.stringify(questions)}
+`;
 
+        // Generate translation using Gemini
         const response = await ai.models.generateContent({
-            model: "gemini-3.8-flash",
+            model: "gemini-2.5-flash",
             contents: prompt,
             config: {
                 responseMimeType: "application/json"
             }
         });
 
-        const result = JSON.parse(response.text);
+        // Read Gemini response
+        const responseText = response.text;
 
-        if (!Array.isArray(result.translations) ||
-            result.translations.length !== questions.length) {
+        if (!responseText) {
+            throw new Error("Gemini returned an empty response");
+        }
+
+        const result = JSON.parse(responseText);
+
+        // Validate translation response
+        if (
+            !Array.isArray(result.translations) ||
+            result.translations.length !== questions.length
+        ) {
             throw new Error("Invalid Gemini translation response");
         }
 
-        return res.status(200).json(result);
+        return res.status(200).json({
+            success: true,
+            translations: result.translations
+        });
 
     } catch (error) {
         console.error("Gemini Translation Error:", error);
 
         return res.status(500).json({
+            success: false,
             message: "Translation failed",
             error: error.message
         });
@@ -652,9 +483,9 @@ app.post("/translate-quiz", async (req, res) => {
 });
 
 
-// START SERVER
+// ================= START SERVER =================
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);

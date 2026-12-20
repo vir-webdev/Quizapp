@@ -25,9 +25,12 @@ if (!process.env.MONGO_URI) {
 }
 
 // Initialize Gemini AI
+
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
+
+console.log("Gemini initialized:", !!ai);
 
 // Initialize Express
 const app = express();

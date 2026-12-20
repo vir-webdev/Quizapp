@@ -13,3 +13,25 @@ Content-Type: application/json
     "email": "viratgamit56@gmail.com",
     "password": "test12345"
 }
+
+###
+
+POST https://quizapp-1-30ge.onrender.com/translate-quiz
+Content-Type: application/json
+Accept: application/json
+
+{
+    "targetLanguage": "Gujarati",
+    "questions": [
+        {
+            "_id": "123",
+            "question": "What is the capital of India?",
+            "options": [
+                "Mumbai",
+                "New Delhi",
+                "Kolkata",
+                "Chennai"
+            ]
+        }
+    ]
+}

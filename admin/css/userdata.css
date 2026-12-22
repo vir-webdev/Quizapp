@@ -1,0 +1,38 @@
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.user-table th {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 14px;
+}
+
+.user-table td {
+  padding: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.user-table tr:hover {
+  background: #f8fafc;
+}
+
+.user-table button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}

@@ -802,7 +802,7 @@ ${JSON.stringify(questions)}
 
 
 
-app.set("trust proxy", 1);
+app.set("trust proxy", 1);      
 app.use(express.json());
 
 // Google OAuth configuration

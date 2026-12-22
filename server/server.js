@@ -827,7 +827,6 @@ app.use(
     }
   })
 );
-
 // Start Google login
 app.get("/auth/google", async (req, res, next) => {
   try {

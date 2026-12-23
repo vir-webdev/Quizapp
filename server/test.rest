@@ -1,25 +1,41 @@
 
-### 1. Check backend status
-GET https://quizapp-zhy9.onrender.com/
-Accept: application/json
+@baseUrl = http://localhost:3000
 
-
-### 2. Start Google Login
-GET https://quizapp-zhy9.onrender.com/auth/google
-
-
-### 3. Check logged-in user
-GET https://quizapp-zhy9.onrender.com/auth/me
-Accept: application/json
-
-
-### 4. Get user profile
-GET https://quizapp-zhy9.onrender.com/profile
-Accept: application/json
-
-
-### 5. Logout
-POST https://quizapp-zhy9.onrender.com/logout
+### 1. Admin Login
+# @name login
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{}
+{
+  "email": "viratgamit.1@gmail.com",
+  "password": "123456"
+}
+
+### 2. Fetch All Users
+GET {{baseUrl}}/getdata
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 3. Fetch Quizzes
+GET {{baseUrl}}/getquiz
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 4. Dashboard Statistics
+GET {{baseUrl}}/api/dashboard/stats
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 5. Fetch Quiz Results
+GET {{baseUrl}}/api/resultsfetch
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 6. Fetch Results
+GET {{baseUrl}}/api/results
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 7. Test Email
+POST {{baseUrl}}/test-email
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "email": "your-email@gmail.com"
+}

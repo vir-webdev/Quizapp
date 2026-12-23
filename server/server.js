@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
@@ -15,18 +14,15 @@ import transporter from "./config/mailer.js";
 import session from "express-session";
 import crypto from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
+import questionRoutes from "./routes/questionRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 
-// ================= ENVIRONMENT =================
+// ==========  Connection ===============  //
 
-dotenv.config();
+import connectDB from "./config/db.js";
+connectDB();
 
-if (!process.env.MONGO_URI) {
-    throw new Error("MONGO_URI is missing");
-}
 
-if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is missing");
-}
 
 // ================= AI INITIALIZATION =================
 
@@ -336,6 +332,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cors());
 
+
 // ================= DATABASE CONNECTION =================
 
 mongoose.connect(process.env.MONGO_URI)
@@ -537,111 +534,111 @@ app.get("/getquestions/:quizId", async (req, res) => {
 
 // ================= SUBMIT QUIZ API =================
 
-app.post("/submitquiz/:quizId", async (req, res) => {
-    try {
-        const { quizId } = req.params;
-        const { answers } = req.body;
+// app.post("/submitquiz/:quizId", async (req, res) => {
+//     try {
+//         const { quizId } = req.params;
+//         const { answers } = req.body;
 
-        if (!mongoose.Types.ObjectId.isValid(quizId)) {
-            return res.status(400).json({
-                message: "Invalid quiz ID"
-            });
-        }
+//         if (!mongoose.Types.ObjectId.isValid(quizId)) {
+//             return res.status(400).json({
+//                 message: "Invalid quiz ID"
+//             });
+//         }
 
-        if (!Array.isArray(answers)) {
-            return res.status(400).json({
-                message: "Invalid answers format"
-            });
-        }
+//         if (!Array.isArray(answers)) {
+//             return res.status(400).json({
+//                 message: "Invalid answers format"
+//             });
+//         }
 
-        const questions = await Questions.find({
-            quizId: new mongoose.Types.ObjectId(quizId)
-        });
+//         const questions = await Questions.find({
+//             quizId: new mongoose.Types.ObjectId(quizId)
+//         });
 
-        if (!questions.length) {
-            return res.status(404).json({
-                message: "No questions found"
-            });
-        }
+//         if (!questions.length) {
+//             return res.status(404).json({
+//                 message: "No questions found"
+//             });
+//         }
 
-        const answerMap = new Map(
-            answers.map(answer => [
-                String(answer.questionId),
-                answer.selectedAnswer
-            ])
-        );
+//         const answerMap = new Map(
+//             answers.map(answer => [
+//                 String(answer.questionId),
+//                 answer.selectedAnswer
+//             ])
+//         );
 
-        let score = 0;
-        let correctCount = 0;
-        let wrongCount = 0;
-        let unansweredCount = 0;
+//         let score = 0;
+//         let correctCount = 0;
+//         let wrongCount = 0;
+//         let unansweredCount = 0;
 
-        const results = questions.map(question => {
-            const selectedAnswer =
-                answerMap.get(question._id.toString()) || null;
+//         const results = questions.map(question => {
+//             const selectedAnswer =
+//                 answerMap.get(question._id.toString()) || null;
 
-            const isCorrect =
-                selectedAnswer === question.correctAnswer;
+//             const isCorrect =
+//                 selectedAnswer === question.correctAnswer;
 
-            const marks = Number(question.marks || 1);
+//             const marks = Number(question.marks || 1);
 
-            let marksAwarded = 0;
+//             let marksAwarded = 0;
 
-            if (!selectedAnswer) {
-                unansweredCount++;
-            } else if (isCorrect) {
-                correctCount++;
-                marksAwarded = marks;
-                score += marks;
-            } else {
-                wrongCount++;
-            }
+//             if (!selectedAnswer) {
+//                 unansweredCount++;
+//             } else if (isCorrect) {
+//                 correctCount++;
+//                 marksAwarded = marks;
+//                 score += marks;
+//             } else {
+//                 wrongCount++;
+//             }
 
-            return {
-                questionId: question._id,
-                question: question.question,
-                options: question.options,
-                selectedAnswer,
-                correctAnswer: question.correctAnswer,
-                isCorrect,
-                marks,
-                marksAwarded
-            };
-        });
+//             return {
+//                 questionId: question._id,
+//                 question: question.question,
+//                 options: question.options,
+//                 selectedAnswer,
+//                 correctAnswer: question.correctAnswer,
+//                 isCorrect,
+//                 marks,
+//                 marksAwarded
+//             };
+//         });
 
-        const totalMarks = questions.reduce(
-            (total, question) =>
-                total + Number(question.marks || 1),
-            0
-        );
+//         const totalMarks = questions.reduce(
+//             (total, question) =>
+//                 total + Number(question.marks || 1),
+//             0
+//         );
 
-        const percentage = totalMarks > 0
-            ? Number(((score / totalMarks) * 100).toFixed(2))
-            : 0;
+//         const percentage = totalMarks > 0
+//             ? Number(((score / totalMarks) * 100).toFixed(2))
+//             : 0;
 
-        return res.status(200).json({
-            success: true,
-            message: "Quiz submitted successfully",
-            result: {
-                totalQuestions: questions.length,
-                totalMarks,
-                score,
-                percentage,
-                correctCount,
-                wrongCount,
-                unansweredCount,
-                results
-            }
-        });
+//         return res.status(200).json({
+//             success: true,
+//             message: "Quiz submitted successfully",
+//             result: {
+//                 totalQuestions: questions.length,
+//                 totalMarks,
+//                 score,
+//                 percentage,
+//                 correctCount,
+//                 wrongCount,
+//                 unansweredCount,
+//                 results
+//             }
+//         });
 
-    } catch (error) {
-        console.error("Quiz Submission Error:", error);
+//     } catch (error) {
+//         console.error("Quiz Submission Error:", error);
 
-        return res.status(500).json({
-            message: "Failed to submit quiz"
-        });
-    }
-});
+//         return res.status(500).json({
+//             message: "Failed to submit quiz"
+//         });
+//     }
+// });
 
 // ================= TEST EMAIL API =================
 
@@ -927,7 +924,7 @@ app.get("/auth/google/callback", async (req, res, next) => {
       req.session.save(saveError => {
         if (saveError) return next(saveError);
 
-        res.redirect(process.env.FRONTEND_URL || "/");
+        res.redirect(process.env.FRONTEND_URL || "/dashboard");
       });
     });
 
@@ -989,6 +986,31 @@ app.use((err, req, res, next) => {
     message: "Server error"
   });
 });
+
+
+// fetch question
+
+app.use("/api/questions", questionRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
+
+
+
+// RESULT
+
+
+import resultRoutes from "./routes/resultRoutes.js";
+
+app.use("/api/results", resultRoutes);
+
+app.use(express.json());
+
+app.use("/", resultRoutes);
+import resultfetchRoutes from "./routes/resultfetchRoutes.js";
+
+app.use("/api/resultsfetch", resultfetchRoutes);
+app.use("/getquestions", questionRoutes);
+
 
 
 

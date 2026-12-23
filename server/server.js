@@ -21,6 +21,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 
 import connectDB from "./config/db.js";
 connectDB();
+import compression from "compression";
 
 
 
@@ -331,6 +332,7 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cors());
+app.use(compression());
 
 
 // ================= DATABASE CONNECTION =================

@@ -21,7 +21,6 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 
 import connectDB from "./config/db.js";
 connectDB();
-import compression from "compression";
 
 
 
@@ -332,7 +331,6 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cors());
-app.use(compression());
 
 
 // ================= DATABASE CONNECTION =================
@@ -1008,12 +1006,11 @@ app.use("/api/results", resultRoutes);
 app.use(express.json());
 
 app.use("/", resultRoutes);
+app.use("/getquestions", questionRoutes);
+
 import resultfetchRoutes from "./routes/resultfetchRoutes.js";
 
 app.use("/api/resultsfetch", resultfetchRoutes);
-app.use("/getquestions", questionRoutes);
-
-
 
 
 // ================= START SERVER =================

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../css/question.css";
 
-const API_URL = "https://quizapp-zhy9.onrender.com";
+const API_URL = "https://quizapp-22.onrender.com";
 
 const Question = () => {
   const { quizId } = useParams();

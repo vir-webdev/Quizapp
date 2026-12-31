@@ -1,152 +1,180 @@
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import "../css/login.css";
 
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import '../css/login.css';
+const API_URL = (
+  import.meta.env.VITE_API_URL || "https://quizapp-22.onrender.com"
+).replace(/\/$/, "");
+
+const CLIENT_URL = (
+  import.meta.env.VITE_CLIENT_URL || "http://localhost:5175"
+).replace(/\/$/, "");
 
 function Login() {
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
 
-    const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-    const [formData, setFormData] = useState({
-        email: "",
-        password: ""
-    });
+  // Force all login requests to Client Frontend
+  useEffect(() => {
+    if (window.location.origin !== CLIENT_URL) {
+      window.location.replace(`${CLIENT_URL}/login`);
+    }
+  }, []);
 
-    const [showPassword, setShowPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  function handleChange(e) {
+    const { name, value } = e.target;
 
-    function handleChange(e) {
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
 
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+  function handleGoogleLogin() {
+    window.location.href = `${API_URL}/auth/google`;
+  }
 
+  async function handleLogin(e) {
+    e.preventDefault();
+
+    if (loading) return;
+
+    // Prevent login from Admin frontend
+    if (window.location.origin !== CLIENT_URL) {
+      window.location.replace(`${CLIENT_URL}/login`);
+      return;
     }
 
-    async function handleLogin(e) {
+    setError("");
+    setLoading(true);
 
-        e.preventDefault();
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-        setError("");
-        setLoading(true);
+      const data = await response.json();
 
-        try {
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
 
-            const response = await fetch(
-                 "https://quizapp-zhy9.onrender.com/api/auth/login",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(formData)
-                }
-            );
+      if (!data.token || !data.user) {
+        throw new Error("Token or user details not received");
+      }
 
-            const data = await response.json();
+      const role = String(data.user.role || "")
+        .trim()
+        .toLowerCase();
 
-            if (!response.ok) {
-                throw new Error(data.message || "Login failed");
-            }
+      if (!["admin", "student", "user"].includes(role)) {
+        throw new Error("Invalid user role: " + role);
+      }
 
-            // Store JWT token
-            localStorage.setItem("token", data.token);
+      // Save token on Client origin
+      const userData = {
+        ...data.user,
+        role,
+      };
 
-            // Store user details
-            localStorage.setItem(
-                "user",
-                JSON.stringify(data.user)
-            );
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(userData));
 
-            alert("Login successful!");
-
-            navigate("/dashboard");
-
-        } catch (error) {
-
-            setError(error.message);
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
+      // Both Admin and Student go to Client Dashboard
+      window.location.replace(`${CLIENT_URL}/dashboard`);
+    } catch (err) {
+      console.error("Login Error:", err);
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
+  }
 
-    return (
+  // Avoid showing login form on Admin frontend
+  if (typeof window !== "undefined" && window.location.origin !== CLIENT_URL) {
+    return <div>Redirecting to Client Login...</div>;
+  }
 
-        <div className="login-container">
+  return (
+    <div className="login-container">
+      <form className="login-box" onSubmit={handleLogin}>
+        <h2>Welcome Back</h2>
+        <p>Login to your account</p>
 
-            <form className="login-box" onSubmit={handleLogin}>
+        {error && <div className="error">{error}</div>}
 
-                <h2>Welcome Back</h2>
-
-                <p>Login to your account</p>
-
-                {error && (
-                    <div className="error">
-                        {error}
-                    </div>
-                )}
-
-                <div className="input-group">
-
-                    <label>Email Address</label>
-
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Enter your email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                    />
-
-                </div>
-
-                <div className="input-group">
-
-                    <label>Password</label>
-
-                    <div className="password-box">
-
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            name="password"
-                            placeholder="Enter your password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            required
-                        />
-
-                        <span
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            {showPassword ? "Hide" : "Show"}
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-
-                <p className="register-link">
-                    Don't have an account?
-                    <Link to="/register"> Register</Link>
-                </p>
-
-            </form>
-
+        <div className="input-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            disabled={loading}
+          />
         </div>
 
-    );
+        <div className="input-group">
+          <label>Password</label>
 
+          <div className="password-box">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              disabled={loading}
+            />
+
+            <span
+              onClick={() => setShowPassword((prev) => !prev)}
+              style={{ cursor: "pointer" }}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </span>
+          </div>
+        </div>
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          className="google-login-btn"
+          disabled={loading}
+        >
+          <img
+            src="https://www.svgrepo.com/show/475656/google-color.svg"
+            alt="Google"
+            width="20"
+            height="20"
+          />
+          Continue with Google
+        </button>
+
+        <p className="register-link">
+          Don't have an account?
+          <Link to="/register"> Register</Link>
+        </p>
+      </form>
+    </div>
+  );
 }
 
 export default Login;

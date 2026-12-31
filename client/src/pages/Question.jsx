@@ -2,11 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../css/question.css";
 
-<<<<<<< Updated upstream
 const API_URL = "https://quizapp-22.onrender.com";
-=======
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
->>>>>>> Stashed changes
 
 const Question = () => {
   const { quizId } = useParams();

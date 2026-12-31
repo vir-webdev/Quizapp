@@ -7,7 +7,7 @@ const API_URL = (
 ).replace(/\/$/, "");
 
 const CLIENT_URL = (
-  import.meta.env.VITE_CLIENT_URL || "http://localhost:5175"
+  import.meta.env.VITE_CLIENT_URL || "http://localhost:5174"
 ).replace(/\/$/, "");
 
 function Login() {
